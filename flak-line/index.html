@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#111418"><title>Flak Line</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111418;color:#f3ead8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  #lienzo,#lienzo canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .capa{position:fixed;inset:0;pointer-events:none;display:none}
+  body[data-modo=juego] #hud{display:block}
+  body[data-modo=menu] #menu{display:flex}
+  #hud{padding:calc(env(safe-area-inset-top) + 10px) 14px 0}
+  #hud .fila{display:flex;justify-content:space-between;font-weight:800;letter-spacing:.08em;text-shadow:0 2px 4px #000a}
+  #puntos{font-size:22px} #ola{font-size:15px;opacity:.9;padding-top:4px}
+  #barcos{display:flex;gap:6px;margin-top:8px}
+  .barco{flex:1;background:#000a;border-radius:4px;height:20px;position:relative;overflow:hidden;font-size:11.5px;line-height:20px}
+  .barco span{position:relative;z-index:1;padding-left:6px;font-weight:800;letter-spacing:.05em;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+  .barco i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7c9a54,#a8c46c);transition:width .3s}
+  .barco.hundido{opacity:.45} .barco.hundido i{background:#7a2a20}
+  #mira{position:fixed;left:-22px;top:-22px;width:44px;height:44px;border:2px solid #ffd27acc;border-radius:50%;display:none;box-shadow:0 0 8px #ffb04a88}
+  #mira::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#ffd27a;border-radius:50%}
+  #pista{position:fixed;left:6vw;right:6vw;bottom:calc(env(safe-area-inset-bottom) + 22vh);text-align:center;pointer-events:none;display:none;font-weight:900;letter-spacing:.12em;font-size:20px;text-shadow:0 2px 8px #000}
+  #pista i{display:block;font-style:normal;font-size:44px;animation:arrastra 1.6s ease-in-out infinite}
+  @keyframes arrastra{0%,100%{transform:translate(-40px,0)}50%{transform:translate(40px,-30px)}}
+  body[data-modo=juego].pista #pista{display:block}
+  #aviso{position:fixed;left:0;right:0;top:38%;text-align:center;font-size:34px;font-weight:900;letter-spacing:.14em;opacity:0;pointer-events:none;text-shadow:0 3px 10px #000c;transform:scale(.9);transition:opacity .25s,transform .25s}
+  #aviso.ver{opacity:1;transform:scale(1)}
+  body[data-modo=cine] #aviso{display:none}
+  #menu{flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 9vh) 20px calc(env(safe-area-inset-bottom) + 7vh);pointer-events:auto;background:linear-gradient(#0009,#0000 35%,#0000 60%,#000b)}
+  #menu h1{margin:0;font-size:min(16vw,76px);font-weight:900;letter-spacing:.06em;line-height:.9;text-align:center;text-shadow:0 4px 18px #000}
+  #menu h1 small{display:block;font-size:.22em;letter-spacing:.4em;font-weight:600;opacity:.8;margin-top:10px}
+  #menu .botones{display:flex;flex-direction:column;gap:12px;width:min(80vw,340px);align-items:stretch}
+  button{font:inherit;cursor:pointer}
+  .b{border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:800;letter-spacing:.08em;color:#1a1408;background:linear-gradient(#ffd27a,#e89a3a);box-shadow:0 6px 18px #0008}
+  .b.sec{background:#ffffff22;color:#f3ead8;backdrop-filter:blur(4px)}
+  #raid{text-align:center;font-size:13px;opacity:.85;letter-spacing:.05em}
+  #mejoras,#fin{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000a;pointer-events:auto;padding:20px}
+  #mejoras.ver,#fin.ver{display:flex}
+  #mejoras h2{margin:0 0 6px;letter-spacing:.1em;font-size:18px}
+  #mejoras button{width:min(84vw,360px);display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;text-align:left;gap:2px 10px;padding:14px;border-radius:12px;border:1px solid #ffd27a55;background:#1c1f24ee;color:#f3ead8}
+  #mejoras b{grid-row:1/3;font-size:30px;align-self:center} #mejoras strong{font-size:17px} #mejoras small{opacity:.8}
+  #fin h2{margin:0;font-size:min(34px,7.6vw);letter-spacing:.12em;text-align:center} #fin p{text-align:center;line-height:1.6;margin:0 0 10px}
+  #fin .b{width:min(70vw,300px)}
+  /* Solo en el menú: en partida, una esquina con botón robaría arrastres de puntería */
+  #b-sonido{position:fixed;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:44px;height:44px;border:0;border-radius:50%;background:#0007;color:#fff;font-size:20px;display:none;pointer-events:auto;z-index:5}
+  body[data-modo=menu] #b-sonido{display:block}
+  #b-noche{position:fixed;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);height:44px;padding:0 14px;border:0;border-radius:22px;background:#0007;color:#fff;font-size:15px;letter-spacing:.08em;display:none;pointer-events:auto;z-index:5}
+  #b-noche[aria-pressed=true]{background:#2a3a5ccc;box-shadow:0 0 12px #9fb8ff88}
+  body[data-modo=menu] #b-noche{display:block}
+  #b-ajustes{position:fixed;right:calc(env(safe-area-inset-right) + 64px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:44px;height:44px;border:0;border-radius:50%;background:#0007;color:#fff;font-size:21px;display:none;pointer-events:auto;z-index:5}
+  body[data-modo=menu] #b-ajustes{display:block}
+  /* Ajustes y hoja de servicio: hoja que sube desde abajo, a mano del pulgar */
+  #ajustes{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:#000a;pointer-events:auto;z-index:10}
+  #ajustes.ver{display:flex}
+  #ajustes .hoja{width:min(100vw,440px);box-sizing:border-box;max-height:92vh;overflow:auto;background:#15181dF2;border-radius:18px 18px 0 0;border-top:1px solid #ffd27a55;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);animation:sube .25s ease-out}
+  @keyframes sube{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+  #ajustes h2,#ajustes h3{margin:0 0 10px;letter-spacing:.12em;font-size:16px;color:#ffd27a}
+  #ajustes h3{margin:16px 0 8px;font-size:13px}
+  .opcion{display:flex;gap:10px;text-align:left;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin:0 0 8px;padding:0 14px;border:0;border-radius:10px;background:#ffffff14;color:#f3ead8;font-size:15px;font-weight:700;letter-spacing:.06em}
+  .opcion b{color:#ffd27a;font-weight:900}
+  .opcion[aria-pressed=false] b{color:#f3ead880}
+  .opcion:disabled{opacity:.45}
+  #a-hoja .cifras{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+  #a-hoja .cifras span{background:#ffffff0d;border-radius:8px;padding:8px 2px;font-size:10px;letter-spacing:.05em;opacity:.9}
+  #a-hoja .cifras b{display:block;font-size:19px;color:#fff3d6;font-variant-numeric:tabular-nums}
+  #a-hoja .cifras .ancha{grid-column:span 2} #a-hoja .cifras .ancha b{color:#9fd3ff}
+  #a-hoja ol{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+  #a-hoja li{display:grid;grid-template-columns:1fr 1fr auto;padding:6px 4px;border-bottom:1px solid #ffffff12}
+  #a-hoja li b{font-variant-numeric:tabular-nums} #a-hoja p{opacity:.7;font-size:13px;margin:8px 0 0}
+  #a-cerrar{width:100%;margin-top:14px}
+  #fin .nuevo{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:6px;background:#ffd27a;color:#1a1408;font-weight:900;letter-spacing:.14em;font-size:13px}
+  #fin .racha{font-weight:800;color:#ffb04a}
+  #b-libre small{display:block;font-size:11px;font-weight:600;opacity:.8;letter-spacing:.08em;margin-top:2px}
+  #b-libre small:empty{display:none}
+  #fin .rango{font-weight:800;color:#9fd3ff;letter-spacing:.1em}
+  /* Tutorial: tarjeta bajo el HUD (no tapa el cielo central) y «SKIP», el único botón en partida, en la esquina del HUD */
+  #guia{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);width:min(88vw,380px);box-sizing:border-box;padding:10px 14px 11px;border-radius:12px;background:#0c0f14cc;border:1px solid #ffd27a66;text-align:center;pointer-events:none;display:none;box-shadow:0 6px 20px #0008}
+  body[data-modo=juego].tuto #guia{display:block}
+  #guia-t{display:block;font-weight:900;letter-spacing:.09em;font-size:18px;color:#ffd27a;padding:0 26px}
+  #guia-x{display:block;font-size:14px;opacity:.92;margin-top:3px}
+  #guia-n{position:absolute;right:10px;top:8px;font-size:12px;font-weight:800;opacity:.75}
+  #guia.cambia{animation:guia .45s ease-out}
+  @keyframes guia{0%{opacity:0;transform:translateX(-50%) scale(.92)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+  #b-saltar{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 152px);height:34px;padding:0 14px;border:0;border-radius:17px;background:#0008;color:#f3ead8cc;font-size:13px;font-weight:800;letter-spacing:.1em;display:none;pointer-events:auto;z-index:5}
+  body[data-modo=juego].tuto #b-saltar{display:block}
+  /* Escena de reel «1 gun vs 100 planes»: contador de derribos bajo el texto del gancho (montaje: y=300 de 1920) */
+  #contador{position:fixed;left:0;right:0;top:21%;text-align:center;pointer-events:none;display:none;text-shadow:0 0 18px #ff8a2a,0 3px 10px #000}
+  body[data-modo=cine].contador #contador{display:block}
+  #contador-n{display:block;font-size:min(19vw,92px);font-weight:900;line-height:1;color:#fff3d6;font-variant-numeric:tabular-nums}
+  /* Escena «Last ship standing»: nombre y vida del último barco bajo el texto del gancho */
+  #ultimo{position:fixed;left:50%;top:21%;transform:translateX(-50%);width:62%;text-align:center;pointer-events:none;display:none}
+  body[data-modo=cine].ultimo #ultimo{display:block}
+  #ultimo small{display:block;font-size:min(3.6vw,16px);font-weight:800;letter-spacing:.32em;color:#ffd27a;text-shadow:0 2px 6px #000}
+  #ultimo-n{display:block;font-size:min(8vw,38px);font-weight:900;letter-spacing:.12em;color:#fff3d6;text-shadow:0 0 14px #ff8a2a,0 3px 8px #000}
+  #ultimo .barra{height:12px;margin-top:6px;border-radius:6px;background:#000b;box-shadow:0 0 0 2px #fff3d655;overflow:hidden}
+  #ultimo-i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7c9a54,#a8c46c);transition:width .25s}
+  #ultimo-i.rojo{background:linear-gradient(90deg,#c2321e,#ff6a3a);animation:late .5s ease-in-out infinite alternate}
+  @keyframes late{to{filter:brightness(1.6)}}
+  #contador small{display:block;font-size:min(4.2vw,19px);font-weight:800;letter-spacing:.3em;color:#ffd27a;margin-top:2px}
+</style>  <script type="module" crossorigin src="/zenit-dev/flak-line/assets/index-EJa4nX6x.js"></script>
+</head>
+<body data-modo="menu">
+  <div id="lienzo"></div>
+  <div id="hud" class="capa"><div class="fila"><span id="ola"></span><span id="puntos">0</span></div><div id="barcos"></div></div>
+  <div id="mira"></div>
+  <div id="aviso"></div>
+  <div id="ultimo"><small data-t="cine.ultimo">LAST SHIP</small><span id="ultimo-n"></span><div class="barra"><i id="ultimo-i"></i></div></div>
+  <div id="contador"><span id="contador-n">0</span><small data-t="cine.derribos">PLANES DOWN</small></div>
+  <div id="guia"><span id="guia-n"></span><span id="guia-t"></span><span id="guia-x"></span></div>
+  <button id="b-saltar" data-t="saltar">SKIP ›</button>
+  <div id="pista"><i>☝</i><span data-t="pista">DRAG TO AIM</span></div>
+  <div id="menu" class="capa">
+    <h1>FLAK<br>LINE<small data-t="menu.lema">HOLD THE HARBOUR</small></h1>
+    <div class="botones"><div id="raid"></div><button class="b" id="b-raid" data-t="menu.raid">TODAY'S RAID</button><button class="b sec" id="b-libre"><span data-t="menu.sinfin">ENDLESS</span><small id="sinfin-i"></small></button><button class="b sec" id="b-tuto" data-t="menu.tuto">HOW TO PLAY</button></div>
+  </div>
+  <button id="b-sonido" aria-label="Sound" data-t-aria="aria.sonido" aria-pressed="true">🔊</button>
+  <button id="b-noche" aria-label="Night raid" data-t-aria="aria.noche" data-t="menu.noche" aria-pressed="false">☾ NIGHT</button>
+  <button id="b-ajustes" aria-label="Settings" data-t-aria="aria.ajustes">⚙</button>
+  <div id="ajustes"><div class="hoja">
+    <h2 data-t="aj.titulo">SETTINGS</h2>
+    <button class="opcion" id="a-calidad"><span data-t="aj.calidad">GRAPHICS</span> <b></b></button>
+    <button class="opcion" id="a-sonido"><span data-t="aj.sonido">SOUND</span> <b></b></button>
+    <button class="opcion" id="a-vibra"><span data-t="aj.vibra">VIBRATION</span> <b></b></button>
+    <button class="opcion" id="a-noche"><span data-t="aj.noche">NIGHT RAIDS</span> <b></b></button>
+    <button class="opcion" id="a-idioma"><span data-t="aj.idioma">LANGUAGE</span> <b></b></button>
+    <h3 data-t="aj.hoja">SERVICE RECORD</h3>
+    <div id="a-hoja"></div>
+    <button class="b sec" id="a-cerrar" data-t="aj.cerrar">CLOSE</button>
+  </div></div>
+  <div id="mejoras"></div>
+  <div id="fin"><h2 id="fin-titulo"></h2><p id="fin-datos"></p><button class="b" id="b-otra" data-t="fin.otra">AGAIN</button><button class="b sec" id="b-menu" data-t="fin.menu">MENU</button></div>
+</body></html>
