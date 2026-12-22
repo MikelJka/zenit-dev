@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">  <script type="module" crossorigin src="/zenit-dev/war-tides/assets/main-D-IuOTWN.js"></script>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">  <script type="module" crossorigin src="/zenit-dev/war-tides/assets/main-BBQExFvn.js"></script>
   <link rel="modulepreload" crossorigin href="/zenit-dev/war-tides/assets/barco-BGbjlBaK.js">
 </head>
 <body><title>War Tides Banco de Pruebas</title>
@@ -290,7 +290,7 @@ body.cine #reloj,body.en-portada #reloj{display:none}
 <button class="hud" id="b-pausa" aria-label="Pausar la batalla" title="Pausa (barra espaciadora)">⏸</button>
 <button class="hud" id="b-vel" aria-label="Velocidad del tiempo" title="Velocidad">×1</button>
 <button class="hud" id="b-salta" aria-label="Saltar el tiempo muerto hasta el contacto" title="Avanzar rápido hasta el combate">⏭</button>
-<div class="hud" id="pausa-et" hidden>PAUSA</div>
+<div class="hud" id="pausa-et" hidden data-t>PAUSA</div>
 <div class="hud" id="reloj" hidden><b id="reloj-h">--:--</b><span id="reloj-f"></span></div>
 <button class="hud" id="mn" aria-pressed="false" aria-label="Abrir ajustes">☰</button>
 <div class="hud" id="ctl" hidden>
@@ -330,7 +330,7 @@ body.cine #reloj,body.en-portada #reloj{display:none}
  <div id="resu"></div>
  <div id="ordenes"><button id="o-brig">Enviar brigada</button><button id="o-cierra">Cerrar compartimento</button><button id="o-inunda">Inundar</button><button id="o-contra">Contrainundar</button><button id="o-aban" class="peligro">Abandonar el barco</button></div>
 </div>
-<div class="hud" id="salir" hidden><strong>¿Volver al menú principal?</strong><div style="margin-top:6px">Se abandona la misión y se pierde el progreso de esta batalla. Las misiones ya terminadas no se tocan.</div><div style="display:flex;gap:5px;margin-top:9px"><button id="sal-n" style="padding-inline:14px">Seguir jugando</button><button id="sal-s" class="peligro" style="padding-inline:14px">Salir al menú</button></div></div>
+<div class="hud" id="salir" hidden><strong data-t>¿Volver al menú principal?</strong><div data-t style="margin-top:6px">Se abandona la misión y se pierde el progreso de esta batalla. Las misiones ya terminadas no se tocan.</div><div style="display:flex;gap:5px;margin-top:9px"><button id="sal-n" style="padding-inline:14px">Seguir jugando</button><button id="sal-s" class="peligro" style="padding-inline:14px">Salir al menú</button></div></div>
 <div class="hud" id="logros" hidden><div class="lg-w"><header><h2 data-t>Logros</h2><span id="lg-n" class="et"></span><button id="lg-x" data-t>✕ Cerrar</button></header><div id="lg-l"></div></div></div>
 <div class="hud" id="fin" hidden><strong id="fin-t"></strong><div id="fin-d"></div><div style="display:flex;gap:5px;margin-top:9px"><button id="fin-b" style="padding-inline:14px">Repetir</button><button id="fin-m" style="padding-inline:14px">Menú</button><button id="fin-s" style="padding-inline:14px" hidden>Siguiente misión</button></div></div>
 <div class="hud" id="portada"><div class="pt-w"><p class="pt-k">Zenit Studio</p><h1>War Tides</h1><p class="f2">Naval Warfare WW2</p><div class="acc"><button id="p-jugar"><span class="ic">▶</span><span data-t>Jugar</span></button><button id="p-prueba"><span class="ic">⚓</span><span data-t>Batalla de prueba</span></button><button id="p-logros"><span class="ic">🏅</span><span data-t>Logros</span></button><button id="p-cine"><span class="ic">🎬</span><span data-t>Modo cine</span></button></div><p class="pt-pie"><span data-t>1939 – 1945 · 35 batallas históricas</span></p></div></div>
