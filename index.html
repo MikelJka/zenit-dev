@@ -7,11 +7,15 @@
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; min-height: 100vh; background: #15130f; color: #e8e0d0; font: 16px/1.5 system-ui, sans-serif; display: flex; align-items: center; justify-content: center; }
-    main { width: min(560px, 100% - 32px); padding: 32px 0; }
+    main { width: min(1080px, 100% - 32px); padding: 32px 0; }
     h1 { margin: 0 0 4px; font-size: 1.8rem; }
     p { margin: 0 0 24px; color: #b5aa96; }
-    a.juego { display: block; padding: 16px; margin-bottom: 12px; border: 1px solid #4a4236; border-radius: 10px; background: #211d17; color: inherit; text-decoration: none; }
+    .juegos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    a.juego { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #4a4236; border-radius: 10px; background: #211d17; color: inherit; text-decoration: none; }
     a.juego:hover, a.juego:focus { border-color: #c98a3a; }
+    /* Captura de cada juego: web/portadas/<carpeta>.webp (960×540). */
+    a.juego img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0d0b09; }
+    a.juego span { display: block; padding: 14px 16px 16px; }
     a.juego strong { display: block; font-size: 1.15rem; color: #e9a85a; }
   </style>
 </head>
@@ -19,35 +23,44 @@
   <main>
     <h1>Zenit Studio</h1>
     <p>Juegos de Mikel para navegador.</p>
-    <!-- Un enlace por juego publicado (ver web/juegos.txt). -->
+    <!-- Un enlace por juego publicado (ver web/juegos.txt), con su captura en web/portadas/<carpeta>.webp. -->
+    <div class="juegos">
     <a class="juego" href="./oxido/">
-      <strong>Óxido</strong>
-      Gestión de colonia postapocalíptica en pixel art, para móvil y PC.
+      <img src="./portadas/oxido.webp" alt="Captura de Óxido" width="960" height="540" loading="lazy" decoding="async">
+      <span><strong>Óxido</strong>
+      Gestión de colonia postapocalíptica en pixel art, para móvil y PC.</span>
     </a>
     <a class="juego" href="./scrap-empire/">
-      <strong>Scrap Empire: Idle Factory</strong>
-      Toca chatarra, mueve carretillas y levanta tu imperio de desguaces.
+      <img src="./portadas/scrap-empire.webp" alt="Captura de Scrap Empire: Idle Factory" width="960" height="540" loading="lazy" decoding="async">
+      <span><strong>Scrap Empire: Idle Factory</strong>
+      Toca chatarra, mueve carretillas y levanta tu imperio de desguaces.</span>
     </a>
     <a class="juego" href="./hormigas/">
-      <strong>Ant Plague</strong>
-      Defiende la tarta de la abuela de hordas de hormigas con lo que tengas por casa.
+      <img src="./portadas/hormigas.webp" alt="Captura de Ant Plague" width="960" height="540" loading="lazy" decoding="async">
+      <span><strong>Ant Plague</strong>
+      Defiende la tarta de la abuela de hordas de hormigas con lo que tengas por casa.</span>
     </a>
     <a class="juego" href="./frontera/">
-      <strong>Frontera</strong>
-      Batallas en pixel art en la frontera de Castilla, 1438. En desarrollo: arena de duelos y melé de 300.
+      <img src="./portadas/frontera.webp" alt="Captura de Frontera" width="960" height="540" loading="lazy" decoding="async">
+      <span><strong>Frontera</strong>
+      Batallas en la frontera de Castilla, 1438, con el nuevo motor 3D. En desarrollo.</span>
     </a>
     <a class="juego" href="./war-tides/">
-      <strong>War Tides</strong>
-      Estrategia naval en tiempo real de la Segunda Guerra Mundial, con batallas reales. Solo en horizontal. En desarrollo.
+      <img src="./portadas/war-tides.webp" alt="Captura de War Tides" width="960" height="540" loading="lazy" decoding="async">
+      <span><strong>War Tides</strong>
+      Estrategia naval en tiempo real de la Segunda Guerra Mundial, con batallas reales. Solo en horizontal. En desarrollo.</span>
     </a>
     <a class="juego" href="./last-hope/">
-      <strong>Last Hope</strong>
-      Supervivencia en un archipiélago del Pacífico, 1956: un pescador, infectados y un barco por reparar. Hecho con Godot; tarda un poco en cargar.
+      <img src="./portadas/last-hope.webp" alt="Captura de Last Hope" width="960" height="540" loading="lazy" decoding="async">
+      <span><strong>Last Hope</strong>
+      Supervivencia en un archipiélago del Pacífico, 1956: un pescador, infectados y un barco por reparar. Hecho con Godot; tarda un poco en cargar.</span>
     </a>
     <a class="juego" href="./flak-line/">
-      <strong>Flak Line</strong>
-      Defiende el puerto con la artillería antiaérea: oleadas de bombarderos de la Segunda Guerra Mundial en 3D, en vertical. En desarrollo.
+      <img src="./portadas/flak-line.webp" alt="Captura de Flak Line" width="960" height="540" loading="lazy" decoding="async">
+      <span><strong>Flak Line</strong>
+      Defiende el puerto con la artillería antiaérea: oleadas de bombarderos de la Segunda Guerra Mundial en 3D, en vertical. En desarrollo.</span>
     </a>
+    </div>
   </main>
 </body>
 </html>

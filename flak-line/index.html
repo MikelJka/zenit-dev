@@ -49,11 +49,11 @@
   #b-ajustes{position:fixed;right:calc(env(safe-area-inset-right) + 64px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:44px;height:44px;border:0;border-radius:50%;background:#0007;color:#fff;font-size:21px;display:none;pointer-events:auto;z-index:5}
   body[data-modo=menu] #b-ajustes{display:block}
   /* Ajustes y hoja de servicio: hoja que sube desde abajo, a mano del pulgar */
-  #ajustes{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:#000a;pointer-events:auto;z-index:10}
-  #ajustes.ver{display:flex}
-  #ajustes .hoja{width:min(100vw,440px);box-sizing:border-box;max-height:92vh;overflow:auto;background:#15181dF2;border-radius:18px 18px 0 0;border-top:1px solid #ffd27a55;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);animation:sube .25s ease-out}
+  #ajustes,#batallas{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:#000a;pointer-events:auto;z-index:10}
+  #ajustes.ver,#batallas.ver{display:flex}
+  #ajustes .hoja,#batallas .hoja{width:min(100vw,440px);box-sizing:border-box;max-height:92vh;overflow:auto;background:#15181dF2;border-radius:18px 18px 0 0;border-top:1px solid #ffd27a55;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);animation:sube .25s ease-out}
   @keyframes sube{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}
-  #ajustes h2,#ajustes h3{margin:0 0 10px;letter-spacing:.12em;font-size:16px;color:#ffd27a}
+  #ajustes h2,#ajustes h3,#batallas h2{margin:0 0 10px;letter-spacing:.12em;font-size:16px;color:#ffd27a}
   #ajustes h3{margin:16px 0 8px;font-size:13px}
   .opcion{display:flex;gap:10px;text-align:left;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin:0 0 8px;padding:0 14px;border:0;border-radius:10px;background:#ffffff14;color:#f3ead8;font-size:15px;font-weight:700;letter-spacing:.06em}
   .opcion b{color:#ffd27a;font-weight:900}
@@ -69,8 +69,24 @@
   #a-cerrar{width:100%;margin-top:14px}
   #fin .nuevo{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:6px;background:#ffd27a;color:#1a1408;font-weight:900;letter-spacing:.14em;font-size:13px}
   #fin .racha{font-weight:800;color:#ffb04a}
-  #b-libre small{display:block;font-size:11px;font-weight:600;opacity:.8;letter-spacing:.08em;margin-top:2px}
-  #b-libre small:empty{display:none}
+  #b-libre small,#b-batallas small{display:block;font-size:11px;font-weight:600;opacity:.8;letter-spacing:.08em;margin-top:2px}
+  #b-libre small:empty,#b-batallas small:empty{display:none}
+  /* Batallas reales: lista (hoja como la de ajustes), briefing y «qué pasó de verdad» en el fin */
+  #bat-cerrar{width:100%;margin-top:6px}
+  #batallas .lema{margin:-4px 0 12px;font-size:13px;opacity:.8;line-height:1.4}
+  .opcion.bat{min-height:58px;padding:8px 14px}
+  .bat span{display:flex;flex-direction:column;gap:3px} .bat strong{font-size:15px;letter-spacing:.06em}
+  .bat small{font-size:12px;font-weight:600;opacity:.75;letter-spacing:.03em}
+  .bat b{font-size:12px;text-align:right;white-space:nowrap;line-height:1.5}
+  #brief{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000000eb;pointer-events:auto;padding:24px;z-index:10;text-align:center}
+  #brief.ver{display:flex}
+  #brief small{font-size:13px;font-weight:800;letter-spacing:.14em;color:#ffd27a}
+  #brief h2{margin:0;font-size:min(30px,7.4vw);letter-spacing:.1em;line-height:1.15}
+  #brief p{max-width:380px;line-height:1.55;margin:0 0 10px;font-size:16px}
+  #brief .b{width:min(70vw,300px)}
+  #fin-hist{max-width:390px;font-size:14px;line-height:1.5;margin:0 0 10px;text-align:center;opacity:.92}
+  #fin-hist:empty{display:none}
+  #fin-hist b{display:block;color:#ffd27a;letter-spacing:.12em;font-size:13px;margin-bottom:4px}
   #fin .rango{font-weight:800;color:#9fd3ff;letter-spacing:.1em}
   /* Tutorial: tarjeta bajo el HUD (no tapa el cielo central) y «SKIP», el único botón en partida, en la esquina del HUD */
   #guia{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);width:min(88vw,380px);box-sizing:border-box;padding:10px 14px 11px;border-radius:12px;background:#0c0f14cc;border:1px solid #ffd27a66;text-align:center;pointer-events:none;display:none;box-shadow:0 6px 20px #0008}
@@ -96,7 +112,7 @@
   #ultimo-i.rojo{background:linear-gradient(90deg,#c2321e,#ff6a3a);animation:late .5s ease-in-out infinite alternate}
   @keyframes late{to{filter:brightness(1.6)}}
   #contador small{display:block;font-size:min(4.2vw,19px);font-weight:800;letter-spacing:.3em;color:#ffd27a;margin-top:2px}
-</style>  <script type="module" crossorigin src="/zenit-dev/flak-line/assets/index-BTrdwzxE.js"></script>
+</style>  <script type="module" crossorigin src="/zenit-dev/flak-line/assets/index-BI1C441H.js"></script>
 </head>
 <body data-modo="menu">
   <div id="lienzo"></div>
@@ -110,7 +126,7 @@
   <div id="pista"><i>☝</i><span data-t="pista">DRAG TO AIM</span></div>
   <div id="menu" class="capa">
     <h1>FLAK<br>LINE<small data-t="menu.lema">HOLD THE HARBOUR</small></h1>
-    <div class="botones"><div id="raid"></div><button class="b" id="b-raid" data-t="menu.raid">TODAY'S RAID</button><button class="b sec" id="b-libre"><span data-t="menu.sinfin">ENDLESS</span><small id="sinfin-i"></small></button><button class="b sec" id="b-tuto" data-t="menu.tuto">HOW TO PLAY</button></div>
+    <div class="botones"><div id="raid"></div><button class="b" id="b-raid" data-t="menu.raid">TODAY'S RAID</button><button class="b sec" id="b-batallas"><span data-t="menu.batallas">REAL BATTLES</span><small id="batallas-i"></small></button><button class="b sec" id="b-libre"><span data-t="menu.sinfin">ENDLESS</span><small id="sinfin-i"></small></button><button class="b sec" id="b-tuto" data-t="menu.tuto">HOW TO PLAY</button></div>
   </div>
   <button id="b-sonido" aria-label="Sound" data-t-aria="aria.sonido" aria-pressed="true">🔊</button>
   <button id="b-noche" aria-label="Night raid" data-t-aria="aria.noche" data-t="menu.noche" aria-pressed="false">☾ NIGHT</button>
@@ -126,6 +142,13 @@
     <div id="a-hoja"></div>
     <button class="b sec" id="a-cerrar" data-t="aj.cerrar">CLOSE</button>
   </div></div>
+  <div id="batallas"><div class="hoja">
+    <h2 data-t="bat.titulo">REAL BATTLES</h2>
+    <p class="lema" data-t="bat.lema">Real air raids, real ships. Can you do better than history?</p>
+    <div id="bat-lista"></div>
+    <button class="b sec" id="bat-cerrar" data-t="bat.volver">BACK</button>
+  </div></div>
+  <div id="brief"><small id="brief-l"></small><h2 id="brief-t"></h2><p id="brief-i"></p><button class="b" id="brief-ir" data-t="bat.defender">DEFEND</button><button class="b sec" id="brief-no" data-t="bat.volver">BACK</button></div>
   <div id="mejoras"></div>
-  <div id="fin"><h2 id="fin-titulo"></h2><p id="fin-datos"></p><button class="b" id="b-otra" data-t="fin.otra">AGAIN</button><button class="b sec" id="b-menu" data-t="fin.menu">MENU</button></div>
+  <div id="fin"><h2 id="fin-titulo"></h2><p id="fin-datos"></p><div id="fin-hist"></div><button class="b" id="b-otra" data-t="fin.otra">AGAIN</button><button class="b sec" id="b-menu" data-t="fin.menu">MENU</button></div>
 </body></html>
