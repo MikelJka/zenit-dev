@@ -119,7 +119,19 @@
   #ultimo-i.rojo{background:linear-gradient(90deg,#c2321e,#ff6a3a);animation:late .5s ease-in-out infinite alternate}
   @keyframes late{to{filter:brightness(1.6)}}
   #contador small{display:block;font-size:min(4.2vw,19px);font-weight:800;letter-spacing:.3em;color:#ffd27a;margin-top:2px}
-</style>  <script type="module" crossorigin src="/zenit-dev/flak-line/assets/index-CZdlXohC.js"></script>
+  /* Tomas de batalla: el nombre real de cada barco encima de él (src/render/nombres.ts coloca las etiquetas) */
+  #nombres{position:fixed;inset:0;pointer-events:none;display:none}
+  body[data-modo=cine].nombres #nombres{display:block}
+  #nombres .nb{position:absolute;left:0;top:0;box-sizing:border-box;text-align:center;white-space:nowrap;padding:2px 8px 3px;border-radius:5px;background:#0b0f14c8;box-shadow:0 0 0 1.5px #ffd27a99;font-size:min(3.7vw,16px);font-weight:900;letter-spacing:.1em;color:#fff3d6;text-shadow:0 1px 3px #000;visibility:hidden;--f:50%;--l:0px}
+  #nombres .nb::after{content:"";position:absolute;left:var(--f);bottom:calc(-7px - var(--l));margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top:7px solid #ffd27acc}
+  #nombres .nb::before{content:"";position:absolute;left:var(--f);top:100%;margin-left:-1px;width:2px;height:var(--l);background:#ffd27a99}
+  #nombres .nb em{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;font-style:normal;font-size:.85em;letter-spacing:.22em;color:#ff7a4a;text-shadow:0 1px 3px #000,0 0 8px #000;display:none}
+  #nombres .nb.hundido{box-shadow:0 0 0 1.5px #ff6a3acc;color:#f3ead8aa}
+  #nombres .nb.hundido b{text-decoration:line-through;text-decoration-color:#ff6a3a;text-decoration-thickness:2px}
+  #nombres .nb.hundido em{display:block}
+  #nombres .nb.hundido::after{border-top-color:#ff6a3acc}
+  #nombres .nb.hundido::before{background:#ff6a3a99}
+</style>  <script type="module" crossorigin src="/zenit-dev/flak-line/assets/index-DUVDcjHm.js"></script>
 </head>
 <body data-modo="menu">
   <div id="lienzo"></div>
@@ -127,6 +139,7 @@
   <div id="mira"></div>
   <div id="aviso"></div>
   <div id="ultimo"><small data-t="cine.ultimo">LAST SHIP</small><span id="ultimo-n"></span><div class="barra"><i id="ultimo-i"></i></div></div>
+  <div id="nombres"><span class="nb"><b></b><em data-t="cine.hundido">SUNK</em></span><span class="nb"><b></b><em data-t="cine.hundido">SUNK</em></span><span class="nb"><b></b><em data-t="cine.hundido">SUNK</em></span></div>
   <div id="contador"><span id="contador-n">0</span><small data-t="cine.derribos">PLANES DOWN</small></div>
   <div id="guia"><span id="guia-n"></span><span id="guia-t"></span><span id="guia-x"></span></div>
   <button id="b-saltar" data-t="saltar">SKIP ›</button>
