@@ -1,0 +1,11 @@
+Sonidos de Scrap Empire: grabaciones reales de Freesound, todas CC0 1.0 (dominio público,
+https://creativecommons.org/publicdomain/zero/1.0/). Fuente, autor y enlace de cada fichero
+en docs/CREDITOS.md del juego.
+tap_1, tap_2   small switch flick (ccovi)            https://freesound.org/s/718692/
+compra_1       clunk2.wav (spukkin)                  https://freesound.org/s/70880/
+compra_2       metalClunk.wav (spukkin)              https://freesound.org/s/70887/
+moneda_1       coin 1.wav (robbeman)                 https://freesound.org/s/495643/
+moneda_2       collecting coins from a table (florianreichelt) https://freesound.org/s/447464/
+caja           cash register chching (disman)        https://freesound.org/s/728224/
+tren           Locomotive Train Horn (thet00nedl00n) https://freesound.org/s/799291/
+barco          Cruise ship horn harbour Saint John (TRP) https://freesound.org/s/573826/
