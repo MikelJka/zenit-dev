@@ -24,8 +24,8 @@
       .boot-msg { font-size: 13px; color: #cdb898; min-height: 1.2em; }
       @media (orientation: portrait) { #boot { background-image: url('portada-vertical.webp'); } }
     </style>
-    <script type="module" crossorigin src="/zenit-dev/oxido/assets/index-CjCcC2QT.js"></script>
-    <link rel="stylesheet" crossorigin href="/zenit-dev/oxido/assets/index-DZiCtX5y.css">
+    <script type="module" crossorigin src="/zenit-dev/oxido/assets/index-BcObP3oY.js"></script>
+    <link rel="stylesheet" crossorigin href="/zenit-dev/oxido/assets/index-BRNY6NDJ.css">
   </head>
   <body>
     <div id="boot" role="status" aria-live="polite">
@@ -247,6 +247,10 @@
         <div class="cp-now">
           <div id="cp-activity"></div>
           <div id="cp-health"></div>
+          <div id="cp-squad" hidden>
+            <button id="cp-squad-toggle" type="button" aria-expanded="false" aria-controls="cp-squad-list" title="Ver qué hace cada uno"></button>
+            <ul id="cp-squad-list" hidden></ul>
+          </div>
         </div>
         <button id="cp-draft" type="button" title="Reclutado: deja de trabajar y solo obedece tus órdenes (tecla G)">🎖 Reclutar (G)</button>
       </div>
@@ -462,7 +466,6 @@
       <div id="pp-body" class="sheet-body"></div>
       <div id="pp-foot" class="pp-foot" hidden></div>
     </section>
-    <section id="offer-panel" class="panel" hidden></section>
     <section id="gameover" class="panel" hidden></section>
 
     <section id="zone-panel" class="panel sheet place-sheet" hidden role="dialog" aria-label="Almacén">
