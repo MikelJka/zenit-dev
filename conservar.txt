@@ -1,0 +1,2 @@
+# Carpetas publicadas a mano desde una rama (Zenit: .github/scripts/publicar-rama.sh). La publicación normal las conserva.
+cordada
