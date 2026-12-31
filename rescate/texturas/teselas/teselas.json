@@ -1,0 +1,18 @@
+{
+ "tam": 128,
+ "fila1": "semilla 1",
+ "fila2": "semilla 2",
+ "materiales": [
+  "hormigon",
+  "asfalto",
+  "barro",
+  "tierra",
+  "arena",
+  "terrazo",
+  "hierba",
+  "asfalto_grietas",
+  "barro_roderas",
+  "tierra_grava"
+ ],
+ "columnas": 11
+}

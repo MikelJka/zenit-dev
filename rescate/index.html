@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="screen-orientation" content="landscape">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="data:,">
+<title>Roll Call: Rescue Ops</title>
+  <script type="module" crossorigin src="/zenit-dev/rescate/assets/index-BYwNiljv.js"></script>
+  <link rel="modulepreload" crossorigin href="/zenit-dev/rescate/assets/three-LureNcm7.js">
+  <link rel="stylesheet" crossorigin href="/zenit-dev/rescate/assets/index-BuPgDVvL.css">
+</head>
+<body>
+<div id="juego">
+  <canvas id="gl"></canvas>
+  <div id="hud" class="oculto">
+    <div class="fila">
+      <div id="reloj"><span id="relojN">53:00</span><small id="relojL">min</small></div>
+      <div id="cuentas"><div id="rehenes"></div><div id="escuadra"></div></div>
+    </div>
+    <div id="alarma" class="oculto"></div>
+    <div id="aviso"></div>
+  </div>
+  <div id="botones" class="oculto">
+    <button id="bFuego"></button>
+    <button id="bBrecha" class="accion"></button>
+    <button id="bEvacuar" class="accion"></button>
+    <button id="bPausa">II</button>
+  </div>
+  <div id="tuto" class="oculto"><p id="tutoT"></p><button id="tutoB"></button></div>
+  <div id="intro" class="oculto"><div id="introGrande"></div><div id="introSub"></div><small id="introSalta"></small></div>
+  <div id="pantalla" class="oculto"></div>
+  <div id="beta"></div>
+  <div id="gira" class="oculto"><div class="movil"></div><p>Gira el móvil · Rotate your phone</p></div>
+  <div id="sinwebgl" class="oculto"><p>Este juego necesita WebGL. · This game needs WebGL.</p></div>
+</div>
+</body>
+</html>
