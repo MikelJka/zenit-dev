@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#111418"><title>Flak Line</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111418;color:#f3ead8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  /* Misiones reales: teletipo de la intro, reloj histórico, montajes, dial de espoleta, arma especial y resumen */
+  #intro{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 100px);padding:0 18px;display:none;pointer-events:none;z-index:4}
+  body.intro #intro{display:block}
+  #intro-txt{margin:0 auto;max-width:400px;box-sizing:border-box;padding:12px 14px;background:#0b0d0fd9;border:1px solid #c9b99055;border-radius:4px;font-family:"Courier Prime","Courier New",Courier,"Cutive Mono","Nimbus Mono PS",monospace;font-size:15px;line-height:1.45;color:#e9dfc4;letter-spacing:.02em;text-shadow:0 0 6px #ffe9b033;white-space:pre-wrap;box-shadow:0 6px 24px #000a}
+  #intro-txt p{margin:0 0 6px} #intro-txt p:last-child{margin:0}
+  #intro-txt em{font-style:normal;color:#ffd27a;margin-right:8px}
+  #intro-txt .cursor{display:inline-block;width:.6em;height:1em;vertical-align:-.12em;background:#e9dfc4;animation:cursor 1s steps(1) infinite}
+  @keyframes cursor{50%{opacity:0}}
+  #intro-alarma{display:none;margin:12px auto 0;max-width:400px;text-align:center;font-family:"Courier Prime","Courier New",Courier,monospace;font-weight:900;font-size:17px;letter-spacing:.06em;color:#ff5a3c;text-shadow:0 0 12px #ff3a1a88,0 2px 4px #000;animation:alarma .5s steps(1) 6}
+  body.alarma #intro-alarma{display:block}
+  @keyframes alarma{50%{opacity:.25}}
+  #b-intro{position:fixed;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 18px);height:38px;padding:0 16px;border:0;border-radius:19px;background:#000a;color:#f3ead8;font-size:13px;font-weight:800;letter-spacing:.1em;display:none;pointer-events:auto;z-index:5}
+  body.intro #b-intro{display:block}
+  body:has(#fin.ver) #espoleta,body:has(#fin.ver) #especial{display:none!important}
+  body.intro #especial,body.intro #espoleta{display:none!important} body.intro #arsenal{visibility:hidden}
+  body.mision #ola{font-family:"Courier New",Courier,monospace;font-size:18px;letter-spacing:.06em;opacity:1}
+  .barco.propio{flex:1.5} .barco.propio i{background:linear-gradient(90deg,#b58a3a,#ffd27a)}
+  #arsenal .montaje{font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:4px;background:#000a;white-space:nowrap}
+  #arsenal .montaje.fuera{color:#ff8a70;text-decoration:line-through;opacity:.8}
+  #arsenal{flex-wrap:wrap}
+  #espoleta,#especial{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;pointer-events:auto;z-index:3}
+  body[data-modo=juego].espoleta #espoleta{display:flex}
+  body[data-modo=juego].especial #especial{display:block}
+  #espoleta{left:calc(env(safe-area-inset-left) + 10px);align-items:center;gap:6px;background:#000b;border-radius:22px;padding:4px}
+  #espoleta button{width:40px;height:40px;border:0;border-radius:50%;background:#ffffff1f;color:#f3ead8;font-size:22px;font-weight:900}
+  #espoleta span{min-width:92px;text-align:center;font-weight:800;font-size:12px;letter-spacing:.05em;line-height:1.2}
+  #espoleta small{display:block;font-size:10px;opacity:.75;letter-spacing:.12em}
+  #especial{right:calc(env(safe-area-inset-right) + 6px);height:42px;min-width:88px;padding:0 10px;border:0;border-radius:24px;background:#3a2a10e6;color:#ffd27a;font-weight:900;letter-spacing:.08em;font-size:13px;overflow:hidden}
+  #especial i{position:absolute;left:0;bottom:0;height:4px;background:#ffd27a;width:0}
+  #especial:disabled{opacity:.3;color:#f3ead8aa;background:#1a140a99}
+  #fin .vs{width:min(92vw,400px);border-collapse:collapse;font-size:13px;margin:0 0 10px}
+  #fin .vs caption{font-weight:900;letter-spacing:.08em;color:#ffd27a;font-size:13px;margin-bottom:6px}
+  #fin .vs th,#fin .vs td{padding:5px 6px;border-bottom:1px solid #ffffff1c;text-align:left;vertical-align:top}
+  #fin .vs th{font-size:11px;letter-spacing:.1em;opacity:.75}
+  #fin .vs td:first-child{opacity:.8;width:28%}
+  #fin .vs td.yo{color:#fff;font-weight:800}
+  #fin .sello{display:inline-block;margin:2px 0 8px;padding:4px 12px;border:2px solid currentColor;border-radius:6px;font-weight:900;letter-spacing:.12em;font-size:14px;transform:rotate(-2deg)}
+  #fin .sello.mejor{color:#ffd27a} #fin .sello.historia{color:#a8c46c} #fin .sello.no{color:#ff8a70}
+  .bat .num{display:inline-block;min-width:22px;color:#ffd27a;font-weight:900}
+  #lienzo,#lienzo canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .capa{position:fixed;inset:0;pointer-events:none;display:none}
+  body[data-modo=juego] #hud{display:block}
+  body[data-modo=menu] #menu{display:flex}
+  #hud{padding:calc(env(safe-area-inset-top) + 10px) 14px 0}
+  #hud .fila{display:flex;justify-content:space-between;font-weight:800;letter-spacing:.08em;text-shadow:0 2px 4px #000a}
+  #puntos{font-size:22px} #ola{font-size:15px;opacity:.9;padding-top:4px}
+  #barcos{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:8px}
+  /* Con 4 o 5 blancos los nombres largos («West Virginia», «Astra Română II») no caben en una fila: dos filas */
+  #barcos:has(.barco:nth-child(4)) .barco{flex:1 1 30%;min-width:0}
+  .barco span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+  #barcos:has(.barco:nth-child(4)) .barco span{font-size:10.5px;letter-spacing:.02em}
+  .barco{flex:1;background:#000a;border-radius:4px;height:20px;position:relative;overflow:hidden;font-size:11.5px;line-height:20px}
+  .barco span{position:relative;z-index:1;padding-left:6px;font-weight:800;letter-spacing:.05em;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+  .barco i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7c9a54,#a8c46c);transition:width .3s}
+  #arsenal{display:flex;gap:6px;margin-top:6px;font-size:18px;text-shadow:0 1px 3px #000}
+  #arsenal sub{font-size:10px;font-weight:800;margin-left:1px}
+  #mejoras strong em{font-style:normal;font-size:12px;color:#ffd27a;margin-left:4px;letter-spacing:.06em}
+  body.frenesi::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 18px #ff6a14b0;animation:frenesi .5s ease-in-out infinite alternate}
+  @keyframes frenesi{from{opacity:.55}to{opacity:1}}
+  body.frenesi #puntos{color:#ffb04a;text-shadow:0 0 10px #ff7a1a,0 2px 4px #000a}
+  body.frenesi #mira{border-color:#ff7a1a;box-shadow:0 0 16px #ff7a1a}
+  .barco.hundido{opacity:.45} .barco.hundido i{background:#7a2a20}
+  #mira{position:fixed;left:-22px;top:-22px;width:44px;height:44px;border:2px solid #ffd27acc;border-radius:50%;display:none;box-shadow:0 0 8px #ffb04a88}
+  #mira::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#ffd27a;border-radius:50%}
+  #pista{position:fixed;left:6vw;right:6vw;bottom:calc(env(safe-area-inset-bottom) + 22vh);text-align:center;pointer-events:none;display:none;font-weight:900;letter-spacing:.12em;font-size:20px;text-shadow:0 2px 8px #000}
+  #pista i{display:block;font-style:normal;font-size:44px;animation:arrastra 1.6s ease-in-out infinite}
+  @keyframes arrastra{0%,100%{transform:translate(-40px,0)}50%{transform:translate(40px,-30px)}}
+  body[data-modo=juego].pista #pista{display:block}
+  #aviso{position:fixed;left:0;right:0;top:38%;text-align:center;font-size:34px;font-weight:900;letter-spacing:.14em;opacity:0;pointer-events:none;text-shadow:0 3px 10px #000c;transform:scale(.9);transition:opacity .25s,transform .25s}
+  #aviso.ver{opacity:1;transform:scale(1)}
+  body[data-modo=cine] #aviso{display:none}
+  /* Grupos fuera de cuadro: flecha en el borde de la pantalla a su altura */
+  .fuera{position:fixed;display:none;pointer-events:none;font-weight:900;font-size:13px;color:#ffd27a;background:#000000a0;padding:4px 7px;border-radius:12px;text-shadow:0 1px 2px #000;transform:translateY(-50%)}
+  #fuera-i{left:4px} #fuera-d{right:4px}
+  body[data-modo=juego] .fuera.ver{display:block}
+  /* Misiones: los avisos van en una franja compacta bajo el HUD, no en el centro (tapaban la retícula en pleno combate) */
+  body.mision #aviso{top:calc(env(safe-area-inset-top) + 96px);left:50%;right:auto;width:max-content;max-width:88vw;font-size:14px;font-weight:800;letter-spacing:.05em;line-height:1.25;background:#000000a6;padding:5px 12px;border-radius:8px;text-shadow:0 1px 3px #000;transform:translateX(-50%) scale(.95)}
+  body.mision #aviso.ver{transform:translateX(-50%) scale(1)}
+  body.mision .barco{height:16px;line-height:16px;font-size:10px}
+  body.mision #barcos{gap:3px 4px;margin-top:5px}
+  body.mision #barcos:has(.barco:nth-child(4)) .barco span{font-size:9.5px}
+  body.mision #arsenal .montaje{font-size:9px;padding:1px 4px;letter-spacing:.02em;opacity:.85}
+  #menu{flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 9vh) 20px calc(env(safe-area-inset-bottom) + max(7vh,66px));pointer-events:auto;background:linear-gradient(#0009,#0000 35%,#0000 60%,#000b)}
+  #menu h1{margin:0;font-size:min(16vw,76px);font-weight:900;letter-spacing:.06em;line-height:.9;text-align:center;text-shadow:0 4px 18px #000}
+  #menu h1 small{display:block;font-size:.22em;letter-spacing:.4em;font-weight:600;opacity:.8;margin-top:10px}
+  #menu .botones{display:flex;flex-direction:column;gap:12px;width:min(80vw,340px);align-items:stretch}
+  /* Abajo, al menos 66 px: la fila NOCHE/⚙/🔊 ocupa 12 + 44 px. Con 7vh solo, a 360×728 (360×800 con las barras de Android 15) CÓMO SE JUEGA la pisaba 5 px (pasada 31) */
+  /* Pantallas bajas (360×640) con la letra del sistema al 130 %: el lema chocaba con la línea del raid y CÓMO SE JUEGA con NOCHE/⚙/🔊 */
+  @media (max-height:700px){#menu{padding-top:calc(env(safe-area-inset-top) + 4vh);padding-bottom:calc(env(safe-area-inset-bottom) + max(7vh,66px))} #menu h1{font-size:min(16vw,76px,8vh)} #menu .botones{gap:8px}}
+  button{font:inherit;cursor:pointer}
+  .b{border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:800;letter-spacing:.08em;color:#1a1408;background:linear-gradient(#ffd27a,#e89a3a);box-shadow:0 6px 18px #0008}
+  .b.sec{background:#ffffff22;color:#f3ead8;backdrop-filter:blur(4px)}
+  #raid{text-align:center;font-size:13px;letter-spacing:.05em;align-self:center;padding:3px 12px;border-radius:12px;background:#0008;color:#f3ead8e6;text-shadow:0 1px 3px #000}
+  #raid:empty{display:none}
+  #mejoras,#fin{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000a;pointer-events:auto;padding:20px}
+  #mejoras.ver,#fin.ver{display:flex}
+  /* El resumen final tapa el HUD (antes el título se montaba encima de la barra de flota) */
+  #fin{z-index:8;background:#000d;padding-top:calc(env(safe-area-inset-top) + 20px)}
+  body:has(#fin.ver) #hud{visibility:hidden}
+  /* Con la letra del sistema grande (Android la multiplica en el WebView) o pantallas bajas, el panel se desplaza en vez de cortarse: centrado con márgenes automáticos */
+  body #mejoras,body #fin,body #brief,body #pausa{overflow-y:auto;overscroll-behavior:contain;justify-content:flex-start;box-sizing:border-box}
+  #mejoras>*,#fin>*,#brief>*,#pausa>*{flex-shrink:0}
+  #mejoras>:first-child,#fin>:first-child,#brief>:first-child,#pausa>:first-child{margin-top:auto}
+  #mejoras>:last-child,#fin>:last-child,#brief>:last-child,#pausa>:last-child{margin-bottom:auto}
+  /* Sin 3D (pasada 31): si el WebView no da WebGL, el juego no arranca; esta pantalla lo dice en vez de dejar el menú muerto */
+  #sin3d{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0b0d11;pointer-events:auto;padding:calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 24px);z-index:20;text-align:center;overflow-y:auto;box-sizing:border-box}
+  body.sin3d #sin3d{display:flex} body.sin3d #b-sonido,body.sin3d #b-noche,body.sin3d #b-ajustes{display:none}
+  #sin3d h2{margin:0;font-size:min(30px,7vw);letter-spacing:.14em} #sin3d p{margin:0;max-width:380px;line-height:1.45;font-size:16px;color:#f3ead8dd} #sin3d .b{width:min(70vw,300px)}
+  #pausa{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000b;pointer-events:auto;padding:20px;z-index:9}
+  #pausa.ver{display:flex} #pausa h2{margin:0 0 8px;font-size:min(34px,7.6vw);letter-spacing:.16em} #pausa .b{width:min(70vw,300px)}
+  body[data-modo=cine] #pausa{display:none}
+  #mejoras h2{margin:0 0 6px;letter-spacing:.1em;font-size:18px}
+  #mejoras button{width:min(84vw,360px);display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;text-align:left;gap:2px 10px;padding:14px;border-radius:12px;border:1px solid #ffd27a55;background:#1c1f24ee;color:#f3ead8}
+  #mejoras b{grid-row:1/3;font-size:30px;align-self:center} #mejoras strong{font-size:17px} #mejoras small{opacity:.8}
+  #fin h2{margin:0;font-size:min(34px,7.6vw);letter-spacing:.12em;text-align:center} #fin p{text-align:center;line-height:1.6;margin:0 0 10px}
+  #fin .b{width:min(70vw,300px)}
+  /* Solo en el menú: en partida, una esquina con botón robaría arrastres de puntería */
+  #b-sonido{position:fixed;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:44px;height:44px;border:0;border-radius:50%;background:#0007;color:#fff;font-size:20px;display:none;pointer-events:auto;z-index:5}
+  body[data-modo=menu] #b-sonido{display:block}
+  #b-noche{position:fixed;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);height:44px;padding:0 14px;border:0;border-radius:22px;background:#0007;color:#fff;font-size:15px;letter-spacing:.08em;display:none;pointer-events:auto;z-index:5}
+  #b-noche[aria-pressed=true]{background:#2a3a5ccc;box-shadow:0 0 12px #9fb8ff88}
+  body[data-modo=menu] #b-noche{display:block}
+  #b-ajustes{position:fixed;right:calc(env(safe-area-inset-right) + 64px);bottom:calc(env(safe-area-inset-bottom) + 12px);width:44px;height:44px;border:0;border-radius:50%;background:#0007;color:#fff;font-size:21px;display:none;pointer-events:auto;z-index:5}
+  body[data-modo=menu] #b-ajustes{display:block}
+  /* Ajustes y hoja de servicio: hoja que sube desde abajo, a mano del pulgar */
+  #ajustes,#batallas{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:#000a;pointer-events:auto;z-index:10}
+  #ajustes.ver,#batallas.ver{display:flex}
+  #ajustes .hoja,#batallas .hoja{width:min(100vw,440px);box-sizing:border-box;max-height:92vh;overflow:auto;background:#15181dF2;border-radius:18px 18px 0 0;border-top:1px solid #ffd27a55;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);animation:sube .25s ease-out}
+  @keyframes sube{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+  #ajustes h2,#ajustes h3,#batallas h2{margin:0 0 10px;letter-spacing:.12em;font-size:16px;color:#ffd27a}
+  #ajustes h3{margin:16px 0 8px;font-size:13px}
+  .opcion{display:flex;gap:10px;text-align:left;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin:0 0 8px;padding:0 14px;border:0;border-radius:10px;background:#ffffff14;color:#f3ead8;font-size:15px;font-weight:700;letter-spacing:.06em}
+  .opcion b{color:#ffd27a;font-weight:900}
+  .opcion[aria-pressed=false] b{color:#f3ead880}
+  .opcion:disabled{opacity:.45}
+  #a-hoja .cifras{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+  #a-hoja .cifras span{background:#ffffff0d;border-radius:8px;padding:8px 2px;font-size:10px;letter-spacing:.05em;opacity:.9}
+  #a-hoja .cifras b{display:block;font-size:19px;color:#fff3d6;font-variant-numeric:tabular-nums}
+  #a-hoja .cifras .ancha{grid-column:span 2} #a-hoja .cifras .ancha b{color:#9fd3ff}
+  #a-hoja ol{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+  #a-hoja li{display:grid;grid-template-columns:1fr 1fr auto;padding:6px 4px;border-bottom:1px solid #ffffff12}
+  #a-hoja li b{font-variant-numeric:tabular-nums} #a-hoja p{opacity:.7;font-size:13px;margin:8px 0 0}
+  #a-cerrar{width:100%;margin-top:14px}
+  #fin .nuevo{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:6px;background:#ffd27a;color:#1a1408;font-weight:900;letter-spacing:.14em;font-size:13px}
+  #fin .racha{font-weight:800;color:#ffb04a}
+  #b-libre small,#b-batallas small{display:block;font-size:11px;font-weight:600;opacity:.8;letter-spacing:.08em;margin-top:2px}
+  #b-libre small:empty,#b-batallas small:empty{display:none}
+  /* Batallas reales: lista (hoja como la de ajustes), briefing y «qué pasó de verdad» en el fin */
+  /* VOLVER siempre a la vista (28/12: con 10 batallas la lista ya no cabe entera a 360×800 en español): pegado abajo y opaco */
+  #batallas .hoja{scroll-padding-bottom:70px}
+  #bat-cerrar{width:100%;margin-top:6px;position:sticky;bottom:0;z-index:1;background:#2b2e33;backdrop-filter:none;box-shadow:0 -8px 12px #15181d}
+  #batallas .lema{margin:-4px 0 12px;font-size:13px;opacity:.8;line-height:1.4}
+  .opcion.bat{min-height:58px;padding:8px 14px}
+  @media (max-height:820px){.opcion.bat{min-height:48px;padding:4px 14px;margin-bottom:6px} .bat span{gap:2px} #batallas .hoja{padding-top:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)} #batallas .lema{margin-bottom:6px}}
+  .bat span{display:flex;flex-direction:column;gap:3px} .bat strong{font-size:15px;letter-spacing:.06em}
+  .bat small{font-size:12px;font-weight:600;opacity:.75;letter-spacing:.03em}
+  .bat b{font-size:12px;text-align:right;white-space:nowrap;line-height:1.5}
+  #brief{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000000eb;pointer-events:auto;padding:24px;z-index:10;text-align:center}
+  #brief.ver{display:flex}
+  #brief small{font-size:13px;font-weight:800;letter-spacing:.14em;color:#ffd27a}
+  #brief h2{margin:0;font-size:min(30px,7.4vw);letter-spacing:.1em;line-height:1.15}
+  #brief p{max-width:380px;line-height:1.55;margin:0 0 10px;font-size:16px}
+  #brief #brief-p{font-size:13px;font-weight:800;letter-spacing:.04em;color:#c9d6e0;margin:0}
+  #brief #brief-c{font-size:13.5px;line-height:1.5;text-align:left}
+  #brief #brief-c b{color:#a8c46c;letter-spacing:.08em;font-size:12px} #brief #brief-c b.mejor{color:#ffd27a}
+  #brief .b{width:min(70vw,300px)}
+  #fin-hist{max-width:390px;font-size:14px;line-height:1.5;margin:0 0 10px;text-align:center;opacity:.92}
+  #fin-hist:empty{display:none}
+  #fin-hist b{display:block;color:#ffd27a;letter-spacing:.12em;font-size:13px;margin-bottom:4px}
+  #fin .rango{font-weight:800;color:#9fd3ff;letter-spacing:.1em}
+  /* Tutorial: tarjeta bajo el HUD (no tapa el cielo central) y «SKIP», el único botón en partida, en la esquina del HUD */
+  #guia{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);width:min(88vw,380px);box-sizing:border-box;padding:10px 14px 11px;border-radius:12px;background:#0c0f14cc;border:1px solid #ffd27a66;text-align:center;pointer-events:none;display:none;box-shadow:0 6px 20px #0008}
+  body[data-modo=juego].tuto #guia{display:block}
+  #guia-t{display:block;font-weight:900;letter-spacing:.09em;font-size:18px;color:#ffd27a;padding:0 26px}
+  #guia-x{display:block;font-size:14px;opacity:.92;margin-top:3px}
+  #guia-n{position:absolute;right:10px;top:8px;font-size:12px;font-weight:800;opacity:.75}
+  #guia.cambia{animation:guia .45s ease-out}
+  @keyframes guia{0%{opacity:0;transform:translateX(-50%) scale(.92)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+  #b-saltar{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 152px);height:34px;padding:0 14px;border:0;border-radius:17px;background:#0008;color:#f3ead8cc;font-size:13px;font-weight:800;letter-spacing:.1em;display:none;pointer-events:auto;z-index:5}
+  body[data-modo=juego].tuto #b-saltar{display:block}
+  /* Escena de reel «1 gun vs 100 planes»: contador de derribos bajo el texto del gancho (montaje: y=300 de 1920) */
+  #contador{position:fixed;left:0;right:0;top:21%;text-align:center;pointer-events:none;display:none;text-shadow:0 0 18px #ff8a2a,0 3px 10px #000}
+  body[data-modo=cine].contador #contador{display:block}
+  #contador-n{display:block;font-size:min(19vw,92px);font-weight:900;line-height:1;color:#fff3d6;font-variant-numeric:tabular-nums}
+  /* Escena «Last ship standing»: nombre y vida del último barco bajo el texto del gancho */
+  #ultimo{position:fixed;left:50%;top:21%;transform:translateX(-50%);width:62%;text-align:center;pointer-events:none;display:none}
+  body[data-modo=cine].ultimo #ultimo{display:block}
+  #ultimo small{display:block;font-size:min(3.6vw,16px);font-weight:800;letter-spacing:.32em;color:#ffd27a;text-shadow:0 2px 6px #000}
+  #ultimo-n{display:block;font-size:min(8vw,38px);font-weight:900;letter-spacing:.12em;color:#fff3d6;text-shadow:0 0 14px #ff8a2a,0 3px 8px #000}
+  #ultimo .barra{height:12px;margin-top:6px;border-radius:6px;background:#000b;box-shadow:0 0 0 2px #fff3d655;overflow:hidden}
+  #ultimo-i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7c9a54,#a8c46c);transition:width .25s}
+  #ultimo-i.rojo{background:linear-gradient(90deg,#c2321e,#ff6a3a);animation:late .5s ease-in-out infinite alternate}
+  @keyframes late{to{filter:brightness(1.6)}}
+  #contador small{display:block;font-size:min(4.2vw,19px);font-weight:800;letter-spacing:.3em;color:#ffd27a;margin-top:2px}
+  /* Tomas de batalla: el nombre real de cada barco encima de él (src/render/nombres.ts coloca las etiquetas) */
+  #nombres{position:fixed;inset:0;pointer-events:none;display:none}
+  body[data-modo=cine].nombres #nombres{display:block}
+  #nombres .nb{position:absolute;left:0;top:0;box-sizing:border-box;text-align:center;white-space:nowrap;padding:2px 8px 3px;border-radius:5px;background:#0b0f14c8;box-shadow:0 0 0 1.5px #ffd27a99;font-size:min(3.7vw,16px);font-weight:900;letter-spacing:.1em;color:#fff3d6;text-shadow:0 1px 3px #000;visibility:hidden;--f:50%;--l:0px}
+  #nombres .nb::after{content:"";position:absolute;left:var(--f);bottom:calc(-7px - var(--l));margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top:7px solid #ffd27acc}
+  #nombres .nb::before{content:"";position:absolute;left:var(--f);top:100%;margin-left:-1px;width:2px;height:var(--l);background:#ffd27a99}
+  #nombres .nb em{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;font-style:normal;font-size:.85em;letter-spacing:.22em;color:#ff7a4a;text-shadow:0 1px 3px #000,0 0 8px #000;display:none}
+  #nombres .nb.hundido{box-shadow:0 0 0 1.5px #ff6a3acc;color:#f3ead8aa}
+  #nombres .nb.hundido b{text-decoration:line-through;text-decoration-color:#ff6a3a;text-decoration-thickness:2px}
+  #nombres .nb.hundido em{display:block}
+  #nombres .nb.hundido::after{border-top-color:#ff6a3acc}
+  #nombres .nb.hundido::before{background:#ff6a3a99}
+</style>  <script type="module" crossorigin src="/zenit-dev/pruebas/flak-line-rehecho/assets/index-RHO2c81v.js"></script>
+  <link rel="modulepreload" crossorigin href="/zenit-dev/pruebas/flak-line-rehecho/assets/three-DyK0l-ZQ.js">
+</head>
+<body data-modo="menu">
+  <div id="lienzo"></div>
+  <div id="hud" class="capa"><div class="fila"><span id="ola"></span><span id="puntos">0</span></div><div id="barcos"></div><div id="arsenal"></div></div>
+  <div id="mira"></div>
+  <div id="fuera-i" class="fuera"></div><div id="fuera-d" class="fuera"></div>
+  <div id="aviso"></div>
+  <div id="intro"><div id="intro-txt"></div><div id="intro-alarma"></div></div>
+  <button id="b-intro" data-t="saltar">SKIP ›</button>
+  <div id="espoleta"><button id="esp-menos" aria-label="-">−</button><span><small data-t="mis.espoleta">FUZE</small><b id="esp-v"></b></span><button id="esp-mas" aria-label="+">+</button></div>
+  <button id="especial"><span id="especial-t"></span><i id="especial-i"></i></button>
+  <div id="ultimo"><small data-t="cine.ultimo">LAST SHIP</small><span id="ultimo-n"></span><div class="barra"><i id="ultimo-i"></i></div></div>
+  <div id="nombres"><span class="nb"><b></b><em data-t="cine.hundido">SUNK</em></span><span class="nb"><b></b><em data-t="cine.hundido">SUNK</em></span><span class="nb"><b></b><em data-t="cine.hundido">SUNK</em></span></div>
+  <div id="contador"><span id="contador-n">0</span><small data-t="cine.derribos">PLANES DOWN</small></div>
+  <div id="guia"><span id="guia-n"></span><span id="guia-t"></span><span id="guia-x"></span></div>
+  <button id="b-saltar" data-t="saltar">SKIP ›</button>
+  <div id="pista"><i>☝</i><span data-t="pista">DRAG TO AIM</span></div>
+  <div id="menu" class="capa">
+    <h1>FLAK<br>LINE<small data-t="menu.lema">HOLD THE HARBOUR</small></h1>
+    <div class="botones"><div id="raid"></div><button class="b" id="b-raid" data-t="menu.raid">TODAY'S RAID</button><button class="b sec" id="b-batallas"><span data-t="menu.batallas">REAL MISSIONS</span><small id="batallas-i"></small></button><button class="b sec" id="b-libre"><span data-t="menu.sinfin">ENDLESS</span><small id="sinfin-i"></small></button><button class="b sec" id="b-tuto" data-t="menu.tuto">HOW TO PLAY</button></div>
+  </div>
+  <button id="b-sonido" aria-label="Sound" data-t-aria="aria.sonido" aria-pressed="true">🔊</button>
+  <button id="b-noche" aria-label="Night raid" data-t-aria="aria.noche" data-t="menu.noche" aria-pressed="false">☾ NIGHT</button>
+  <button id="b-ajustes" aria-label="Settings" data-t-aria="aria.ajustes">⚙</button>
+  <div id="ajustes"><div class="hoja">
+    <h2 data-t="aj.titulo">SETTINGS</h2>
+    <button class="opcion" id="a-calidad"><span data-t="aj.calidad">GRAPHICS</span> <b></b></button>
+    <button class="opcion" id="a-sonido"><span data-t="aj.sonido">SOUND</span> <b></b></button>
+    <button class="opcion" id="a-vibra"><span data-t="aj.vibra">VIBRATION</span> <b></b></button>
+    <button class="opcion" id="a-noche"><span data-t="aj.noche">NIGHT RAIDS</span> <b></b></button>
+    <button class="opcion" id="a-idioma"><span data-t="aj.idioma">LANGUAGE</span> <b></b></button>
+    <h3 data-t="aj.hoja">SERVICE RECORD</h3>
+    <div id="a-hoja"></div>
+    <button class="b sec" id="a-cerrar" data-t="aj.cerrar">CLOSE</button>
+  </div></div>
+  <div id="batallas"><div class="hoja">
+    <h2 data-t="bat.titulo">REAL MISSIONS</h2>
+    <p class="lema" data-t="bat.lema">Eight real air raids, in order. You command one post. Can you do better than history?</p>
+    <div id="bat-lista"></div>
+    <button class="b sec" id="bat-cerrar" data-t="bat.volver">BACK</button>
+  </div></div>
+  <div id="brief"><small id="brief-l"></small><h2 id="brief-t"></h2><p id="brief-p"></p><p id="brief-i"></p><p id="brief-c"></p><button class="b" id="brief-ir" data-t="bat.defender">DEFEND</button><button class="b sec" id="brief-no" data-t="bat.volver">BACK</button></div>
+  <div id="mejoras"></div>
+  <div id="pausa"><h2 data-t="pausa.t">PAUSED</h2><button class="b" id="b-seguir" data-t="pausa.seguir">CONTINUE</button><button class="b sec" id="b-pausa-menu" data-t="fin.menu">MENU</button></div>
+  <div id="fin"><h2 id="fin-titulo"></h2><p id="fin-datos"></p><div id="fin-hist"></div><button class="b" id="b-otra" data-t="fin.otra">AGAIN</button><button class="b sec" id="b-menu" data-t="fin.menu">MENU</button></div>
+  <div id="sin3d"><h2 data-t="sin3d.t">3D NOT AVAILABLE</h2><p data-t="sin3d.p"></p><p data-t="sin3d.p2"></p><button class="b" id="b-sin3d" data-t="sin3d.otra">TRY AGAIN</button></div>
+</body></html>
